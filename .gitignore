@@ -44,6 +44,7 @@ Thumbs.db
 .pytest_cache/
 .mypy_cache/
 .ruff_cache/
+.cache/
 
 # Local prediction exports/history (browser history is not committed)
 *prediction-history*
@@ -51,11 +52,25 @@ Thumbs.db
 *private-history*
 *.predictions.json
 
-# Older/experimental model generations and datasets; keep the active
-# final Mexico artifacts below available for the running Flask app.
+# Local model copies, backups, and earlier experiments.
+/fine_tuned_nn.keras
+/label_encoder.joblib
+/metadata.json
+/model_comparison.csv
+/random_forest.joblib
+/scaler.joblib
+/REVISION_PLAN.md
+/model_revision/
+/scripts/calibrate_model.py
+/scripts/retrain_model.py
 /aquacheck_ClassC_RESEARCH_model.joblib
 /aquacheck_ClassC_research_labels.csv
 /models_v2/
 /models_final/
 /models_mexico/aquacheck_mexico_model.joblib
 /models_mexico/aquacheck_mexico_labeled.csv
+/models_mexico/aquacheck_mexico_FINAL_model.joblib
+/models_mexico/RF_tuning_comparison.csv
+
+# Place the team's processed dataset here for local use.
+/models_mexico/aquacheck_mexico_FINAL_dataset.csv

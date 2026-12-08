@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#07111e">
-  <meta name="description" content="AquaCheck is an experimental water-quality screening prototype using a Mexico-trained Random Forest model and seven user-entered measurements.">
+  <meta name="description" content="AquaCheck is an experimental water-quality screening prototype using a hybrid research model and seven user-entered measurements.">
   <title>AquaCheck | Water Quality Overview</title>
   
   <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
@@ -15,7 +15,6 @@
 <section class="page welcome-screen active" id="page-welcome" aria-labelledby="welcome-title">
   <div class="welcome-cinema" aria-hidden="true"></div>
   <div class="welcome-vignette" aria-hidden="true"></div>
-  <div class="welcome-ripples" aria-hidden="true"><span></span><span></span><span></span></div>
   <div class="welcome-content">
     <a class="welcome-brand" href="#dashboard" data-page-link="dashboard" aria-label="AquaCheck dashboard">
       <span class="welcome-brand-mark"><svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="1.45" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M16 2.8S6.5 13.6 6.5 20.1a9.5 9.5 0 0 0 19 0C25.5 13.6 16 2.8 16 2.8Z"/><path d="M10.7 19.8c1.8-2 3.6-2 5.3 0s3.6 2 5.3 0M12.5 23.2c1.2-1.2 2.4-1.2 3.5 0s2.3 1.2 3.5 0M14.2 26c1.2-.8 2.4-.8 3.6 0"/><circle cx="16" cy="11.8" r="1.15" fill="currentColor" stroke="none"/></svg></span>
@@ -25,15 +24,15 @@
       <div class="welcome-panel-glint" aria-hidden="true"></div>
       <div class="welcome-copy">
         <div class="welcome-drop-icon" aria-hidden="true"><svg viewBox="0 0 48 48" fill="none"><path d="M24 4S10 19.5 10 29.5a14 14 0 0 0 28 0C38 19.5 24 4 24 4Z"/><path d="M18 30a6.2 6.2 0 0 0 6.2 6.2"/></svg></div>
-        <div class="welcome-kicker">WELCOME TO</div>
         <h1 id="welcome-title">AquaCheck</h1>
-        <p class="welcome-subtitle">Intelligent Water Quality Assessment</p>
-        <p>Understand river water quality through the power of machine learning.</p>
+        <p class="welcome-subtitle">Intelligent River Oxygen Quality Assessment</p>
+        <p>Understand river oxygen conditions through machine learning.</p>
         <button class="button welcome-start" type="button" data-go-page="dashboard">Let's Get Started <span aria-hidden="true">→</span></button>
       </div>
     </div>
   </div>
 </section>
+<div class="welcome-transition" aria-hidden="true" hidden></div>
 <div class="app-shell">
   <aside class="sidebar" aria-label="Main navigation">
     <a class="brand" href="#dashboard" data-page-link="dashboard" aria-label="AquaCheck dashboard">
@@ -42,7 +41,7 @@
     </a>
     <div class="workspace-label">Monitoring</div>
     <nav class="nav-list">
-      <a class="nav-link" href="#welcome" data-page-link="welcome"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Welcome</a>
+      <a class="nav-link" href="#welcome" data-page-link="welcome"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Home</a>
       <a class="nav-link" href="#dashboard" data-page-link="dashboard"><svg viewBox="0 0 24 24"><rect x="3" y="3" width="8" height="8" rx="1.5"/><rect x="13" y="3" width="8" height="5" rx="1.5"/><rect x="13" y="10" width="8" height="11" rx="1.5"/><rect x="3" y="13" width="8" height="8" rx="1.5"/></svg>Dashboard</a>
       <a class="nav-link" href="#prediction" data-page-link="prediction"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/><path d="m10 12 1.3 1.3L14.5 10"/></svg>Water Quality Prediction</a>
       <a class="nav-link" href="#scenario-lab" data-page-link="scenario-lab"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h16"/><path d="m7 15 4-5 3 3 5-7"/><circle cx="7" cy="15" r="1"/><circle cx="11" cy="10" r="1"/><circle cx="14" cy="13" r="1"/><circle cx="19" cy="6" r="1"/></svg>Scenario Lab</a>
@@ -63,20 +62,82 @@
     </header>
     <div class="content">
       <section class="page" id="page-dashboard" aria-labelledby="dashboard-title">
-        <div class="page-heading dashboard-welcome"><div class="welcome-copy"><div class="eyebrow">AQUACHECK · PRELIMINARY ASSESSMENT</div><h1 id="dashboard-title">Water Quality Overview</h1><p>Explore 10,243 Mexico dataset observations and assess samples with seven measured parameters.</p></div><button class="button" type="button" data-go-page="prediction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Start Prediction</button></div>
+        <div class="page-heading dashboard-welcome"><div class="welcome-copy"><div class="eyebrow">AQUACHECK · PRELIMINARY ASSESSMENT</div><h1 id="dashboard-title">Water Quality Overview</h1><p>Explore 10,243 research observations and assess samples with seven measured parameters.</p></div><button class="button" type="button" data-go-page="prediction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Start Prediction</button></div>
         <div class="grid metric-grid">
-          <article class="card metric-card hover-lift"><div class="metric-label">Average pH</div><div class="metric-row"><div class="metric-value" id="average-ph">—</div><div class="metric-unit">pH</div><div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M12 3S6 10 6 14.5a6 6 0 0 0 12 0C18 10 12 3 12 3Z"/></svg></div></div><div class="metric-foot">Mexico dataset average</div></article>
-          <article class="card metric-card hover-lift"><div class="metric-label">Average temperature</div><div class="metric-row"><div class="metric-value" id="average-temperature">—</div><div class="metric-unit">°C</div><div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 12v6"/></svg></div></div><div class="metric-foot">Mexico dataset average</div></article>
-          <article class="card metric-card hover-lift"><div class="metric-label">Average dissolved oxygen</div><div class="metric-row"><div class="metric-value" id="average-do">—</div><div class="metric-unit">mg/L</div><div class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1-4 2-4 4 0s3 4 4 0"/></svg></div></div><div class="metric-foot">Mexico dataset average</div></article>
+          <article class="card metric-card hover-lift"><div class="metric-label">Average pH</div><div class="metric-row"><div class="metric-value" id="average-ph">—</div><div class="metric-unit">pH</div><div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M12 3S6 10 6 14.5a6 6 0 0 0 12 0C18 10 12 3 12 3Z"/></svg></div></div><div class="metric-foot">Dataset average</div></article>
+          <article class="card metric-card hover-lift"><div class="metric-label">Average temperature</div><div class="metric-row"><div class="metric-value" id="average-temperature">—</div><div class="metric-unit">°C</div><div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M14 14.8V5a3 3 0 0 0-6 0v9.8a5 5 0 1 0 6 0Z"/><path d="M11 12v6"/></svg></div></div><div class="metric-foot">Dataset average</div></article>
+          <article class="card metric-card hover-lift"><div class="metric-label">Average dissolved oxygen</div><div class="metric-row"><div class="metric-value" id="average-do">—</div><div class="metric-unit">mg/L</div><div class="metric-icon"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 14c1-4 2-4 4 0s3 4 4 0"/></svg></div></div><div class="metric-foot">Dataset average</div></article>
           <article class="card metric-card hover-lift"><div class="metric-label">Dataset observations</div><div class="metric-row"><div class="metric-value" id="observation-count">—</div><div class="metric-unit">samples</div><div class="metric-icon"><svg viewBox="0 0 24 24"><path d="M4 19V5m0 14h17"/><path d="m7 15 4-4 3 2 6-7"/></svg></div></div><div class="metric-foot" id="dataset-date-range">Loading dataset dates</div></article>
         </div>
-        <article class="card averages-card hover-lift"><div class="section-head"><div><h2>Average water quality measurements</h2><p class="card-subtitle">Calculated from the Mexico research dataset</p></div></div><div class="average-grid" id="average-grid"><span class="dataset-loading">Loading observed averages…</span></div></article>
+        <article class="card averages-card hover-lift"><div class="section-head"><div><h2>Average water quality measurements</h2><p class="card-subtitle">Across the research dataset</p></div></div><div class="average-grid" id="average-grid"><span class="dataset-loading">Loading observed averages…</span></div></article>
         <div class="grid dashboard-grid">
-          <article class="card chart-card hover-lift"><div class="card-head"><div><div class="card-title">Historical measurement trend</div><div class="card-subtitle" id="measurement-chart-subtitle">Mexico dataset yearly average</div></div><select class="range-select" id="measurement-select" aria-label="Select measurement to chart"><option value="pH">pH</option><option value="Temperature_C">Temperature (°C)</option><option value="DO_mg_L">Dissolved oxygen (mg/L)</option><option value="EC_uS_cm">Electrical conductivity (µS/cm)</option><option value="Nitrate_as_N_mg_L">Nitrate as N (mg/L)</option><option value="Turbidity">Turbidity (NTU)</option><option value="BOD_mg_L">Biological oxygen demand (mg/L)</option></select></div><div class="chart-wrap"><div id="measurement-chart" class="research-line-chart" aria-live="polite">Loading recorded measurements…</div></div></article>
-          <article class="card hover-lift"><div class="card-head"><div><div class="card-title">Water quality class distribution</div><div class="card-subtitle" id="class-chart-total">Observed Mexico dataset classifications</div></div></div><div class="quality-status"><div class="class-chart" id="class-chart" aria-label="Classification distribution chart"></div><div class="category-list" style="grid-template-columns:1fr"><div class="category" style="--cat:#67d9a4"><span class="category-dot"></span><div><strong>Good</strong><span id="class-count-good">Loading count</span></div></div><div class="category" style="--cat:#eab857"><span class="category-dot"></span><div><strong>Moderate</strong><span id="class-count-moderate">Loading count</span></div></div><div class="category" style="--cat:#ed718b"><span class="category-dot"></span><div><strong>Poor</strong><span id="class-count-poor">Loading count</span></div></div></div></div></article>
+          <article class="card chart-card hover-lift"><div class="card-head"><div><div class="card-title">Historical measurement trend</div><div class="card-subtitle" id="measurement-chart-subtitle">Yearly averages</div></div><select class="range-select" id="measurement-select" aria-label="Select measurement to chart"><option value="pH">pH</option><option value="Temperature_C">Temperature (°C)</option><option value="DO_mg_L">Dissolved oxygen (mg/L)</option><option value="EC_uS_cm">Electrical conductivity (µS/cm)</option><option value="Nitrate_as_N_mg_L">Nitrate as N (mg/L)</option><option value="Turbidity">Turbidity (NTU)</option><option value="BOD_mg_L">Biological oxygen demand (mg/L)</option></select></div><div class="chart-wrap"><div id="measurement-chart" class="research-line-chart" aria-live="polite">Loading recorded measurements…</div></div></article>
+          <article class="card hover-lift" aria-labelledby="proposed-split-title">
+            <div class="card-head"><h2 class="card-title" id="proposed-split-title">Proposed Dataset Split</h2></div>
+            <div class="split-chart-layout">
+              <div class="split-donut">
+                <div class="split-donut-center"><strong>10,243</strong><span>total records</span></div>
+              </div>
+              <div class="split-legend">
+                <div><i class="split-training-dot" aria-hidden="true"></i><span>Training</span><strong>7,170 (70%)</strong></div>
+                <div><i class="split-validation-dot" aria-hidden="true"></i><span>Validation</span><strong>1,536 (15%)</strong></div>
+                <div><i class="split-testing-dot" aria-hidden="true"></i><span>Testing</span><strong>1,537 (15%)</strong></div>
+              </div>
+            </div>
+          </article>
         </div>
-        <div class="grid bottom-grid"><article class="card section-card hover-lift"><div class="section-head"><h2>Recent predictions</h2><a class="text-link" href="#history" data-page-link="history">View history</a></div><div class="activity-empty" id="recent-predictions"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/></svg>No predictions recorded yet.</div></article><article class="card section-card hover-lift"><div class="section-head"><h2>Preliminary assessment notice</h2></div><div class="notice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Dataset sources, research-defined categories, and Mexico model validation details are described on the About page.</span></div></article></div>
-        <article class="card research-table-card hover-lift" aria-labelledby="research-history-title"><div class="card-head research-table-head"><div><div class="card-title" id="research-history-title">Historical Mexico water-quality dataset</div><div class="card-subtitle">10,243 Mexico dataset observations; separate from user prediction history.</div></div><span class="dataset-count" id="history-total">Loading…</span></div><div class="research-toolbar"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="dataset-search" type="search" placeholder="Search station, date, country or class" aria-label="Search historical Mexico dataset"></label><select class="filter-select" id="dataset-filter" aria-label="Filter historical dataset by water class"><option value="">All classes</option><option value="Good">Good</option><option value="Moderate">Moderate</option><option value="Poor">Poor</option></select></div><div class="table-wrap"><table class="research-table"><thead><tr><th>Sample date</th><th>Station</th><th>Country</th><th>Water type</th><th>pH</th><th>Temp °C</th><th>DO mg/L</th><th>Class</th></tr></thead><tbody id="dataset-table-body"><tr><td colspan="8" class="dataset-loading">Loading a page of historical observations…</td></tr></tbody></table></div><div class="dataset-pagination"><span id="dataset-page-label">Loading…</span><div><button type="button" class="button secondary" id="dataset-prev" disabled>Previous</button><button type="button" class="button secondary" id="dataset-next" disabled>Next</button></div></div></article>
+        <div class="grid dashboard-grid dashboard-detail-grid">
+          <article class="card hover-lift"><div class="card-head"><div><div class="card-title">Parameter Record Counts</div><div class="card-subtitle">Non-missing numeric measurements in the original dataset</div></div></div><div class="record-count-chart" id="parameter-record-chart" aria-live="polite">Loading available record counts…</div></article>
+          <article class="card hover-lift"><div class="card-head"><div><div class="card-title">Confusion Matrix</div></div></div><div class="matrix-wrap">
+              <table class="confusion-matrix">
+                <caption class="visually-hidden">Confusion matrix. Rows show actual categories and columns show predicted categories.</caption>
+                <thead>
+                  <tr><td></td><th class="matrix-axis" colspan="3" scope="colgroup">Predicted</th></tr>
+                  <tr><th class="matrix-axis">Actual</th></tr>
+                </thead>
+                <tbody id="dashboard-confusion-body"><tr><td colspan="4">Loading evaluation…</td></tr></tbody>
+              </table>
+              <div class="matrix-footer" hidden>
+                <dl class="matrix-summary">
+                  <div><dt>Correct predictions</dt><dd data-matrix-correct></dd></div>
+                  <div><dt>Overall accuracy</dt><dd data-matrix-accuracy></dd></div>
+                </dl>
+                <ul class="matrix-legend">
+                  <li class="matrix-key-correct">Correct Predictions</li>
+                  <li class="matrix-key-incorrect">Incorrect Predictions</li>
+                </ul>
+              </div>
+            </div></article>
+          <article class="card hover-lift performance-card">
+            <div class="card-head"><div><div class="card-title">Model performance</div><div class="card-subtitle">Evaluation metrics of the trained model.</div></div></div>
+            <div class="performance-layout">
+              <div class="performance-accuracy">
+                <svg viewBox="0 0 120 120" aria-hidden="true" focusable="false">
+                  <defs>
+                    <linearGradient id="performance-accuracy-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                      <stop offset="0%" stop-color="#46b4b1"/>
+                      <stop offset="100%" stop-color="#a1f3d6"/>
+                    </linearGradient>
+                  </defs>
+                  <circle class="performance-accuracy-track" cx="60" cy="60" r="54"/>
+                  <circle class="performance-accuracy-progress" cx="60" cy="60" r="54" pathLength="100" stroke-dasharray="0 100" transform="rotate(-90 60 60)"/>
+                </svg>
+                <div class="performance-accuracy-reading"><strong id="metric-accuracy">—</strong><span>Overall Accuracy</span></div>
+              </div>
+              <div class="performance-grid">
+                <div><span>Macro Precision</span><strong id="metric-macro-precision">—</strong></div>
+                <div><span>Macro Recall</span><strong id="metric-macro-recall">—</strong></div>
+                <div><span>Macro F1-score</span><strong id="metric-macro-f1">—</strong></div>
+                <div><span>Poor Recall</span><strong id="metric-poor-recall">—</strong></div>
+                <div><span>Average Prediction Confidence</span><strong id="metric-average-confidence">—</strong></div>
+                <div><span>Log Loss</span><strong id="metric-log-loss">—</strong></div>
+              </div>
+            </div>
+            <p class="small-note">Overall accuracy describes the evaluation set. Individual prediction confidence comes from the model probability for that prediction.</p>
+          </article>
+        </div>
+        <div class="grid bottom-grid"><article class="card section-card hover-lift"><div class="section-head"><h2>Recent predictions</h2><a class="text-link" href="#history" data-page-link="history">View history</a></div><div class="activity-empty" id="recent-predictions"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/></svg>No predictions recorded yet.</div></article><article class="card section-card hover-lift"><div class="section-head"><h2>Preliminary assessment notice</h2></div><div class="notice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>Dataset sources, research-defined categories, and model validation details are described on the About page.</span></div></article></div>
+        <article class="card research-table-card hover-lift" aria-labelledby="research-history-title"><div class="card-head research-table-head"><div><div class="card-title" id="research-history-title">Historical water-quality dataset</div><div class="card-subtitle">10,243 research observations; separate from user prediction history.</div></div><span class="dataset-count" id="history-total">Loading…</span></div><div class="research-toolbar"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="dataset-search" type="search" placeholder="Search station, date, country or class" aria-label="Search historical water-quality dataset"></label><select class="filter-select" id="dataset-filter" aria-label="Filter historical dataset by water class"><option value="">All classes</option><option value="Good">Good</option><option value="Moderate">Moderate</option><option value="Poor">Poor</option></select></div><div class="table-wrap"><table class="research-table"><thead><tr><th>Sample date</th><th>Station</th><th>Country</th><th>Water type</th><th>pH</th><th>Temp °C</th><th>DO mg/L</th><th>Class</th></tr></thead><tbody id="dataset-table-body"><tr><td colspan="8" class="dataset-loading">Loading a page of historical observations…</td></tr></tbody></table></div><div class="dataset-pagination"><span id="dataset-page-label">Loading…</span><div><button type="button" class="button secondary" id="dataset-prev" disabled>Previous</button><button type="button" class="button secondary" id="dataset-next" disabled>Next</button></div></div></article>
       </section>
 
       <section class="page" id="page-prediction" aria-labelledby="prediction-title">
@@ -96,11 +157,57 @@
           <div class="form-actions"><button class="button secondary" type="reset">Clear Form</button><button class="button" type="submit"><svg viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1m-8.6 8.6-2.1 2.1"/><circle cx="12" cy="12" r="5"/></svg>Predict Water Quality</button></div>
           <div class="result-disclaimer">Experimental model output only. Independent validation is pending; this is not an official regulatory or drinking-water safety result.</div>
         </form>
+        <article class="card averages-card prediction-reference-card hover-lift"><div class="section-head"><div><h2>Mexico dataset reference measurements</h2><p class="card-subtitle">Observed averages and numeric record counts from the original dataset</p></div></div><div class="average-grid" id="prediction-average-grid" aria-live="polite"><span class="dataset-loading">Loading observed dataset measurements…</span></div></article>
       </section>
 
-      <section class="page" id="page-results" aria-labelledby="results-title"><div class="page-heading"><div><div class="eyebrow">Preliminary assessment result</div><h1 id="results-title">Assessment Results</h1><p>Research-defined category and submitted measurements from the latest assessment.</p></div><button class="button" type="button" data-go-page="prediction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Analyze a sample</button></div><article class="card result-empty" id="results-empty"><div class="result-empty-icon"><svg viewBox="0 0 24 24"><path d="M12 3S6 10 6 14.5a6 6 0 0 0 12 0C18 10 12 3 12 3Z"/><path d="M9 14h6"/></svg></div><h2>No assessment result available</h2><p>Submit measured values to see the research-defined category and the measurements used.</p><button class="button" type="button" data-go-page="prediction">Enter water measurements</button><div class="result-disclaimer">Experimental research output only; independent validation is pending. Not an official agency classification or safety certification.</div></article><article class="card result-card" id="results-card" hidden><div class="result-card-top"><div><div class="eyebrow">Research-defined category</div><div class="result-classification" id="result-classification"></div></div><div class="classification-badge" id="result-badge"></div></div><p class="result-explanation" id="result-explanation"></p><h2 class="card-title">Submitted water quality measurements</h2><dl class="measurement-list" id="result-measurements"></dl><p class="result-disclaimer" id="result-disclaimer">Experimental research output only; independent validation is pending. Not an official agency classification or safety certification.</p></article></section>
+      <section class="page" id="page-results" aria-labelledby="results-title"><div class="page-heading"><div><div class="eyebrow">Preliminary assessment result</div><h1 id="results-title">Assessment Results</h1><p>Research-defined category and submitted measurements from the latest assessment.</p></div><button class="button" type="button" data-go-page="prediction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>Analyze a sample</button></div><article class="card result-empty" id="results-empty"><div class="result-empty-icon"><svg viewBox="0 0 24 24"><path d="M12 3S6 10 6 14.5a6 6 0 0 0 12 0C18 10 12 3 12 3Z"/><path d="M9 14h6"/></svg></div><h2>No assessment result available</h2><p>Submit measured values to see the research-defined category and the measurements used.</p><button class="button" type="button" data-go-page="prediction">Enter water measurements</button><div class="result-disclaimer">Experimental research output only; independent validation is pending. Not an official agency classification or safety certification.</div></article><article class="card result-card" id="results-card" hidden><div class="result-card-top">
+          <div class="result-category">
+            <svg class="result-droplet" viewBox="0 0 48 56" aria-hidden="true" focusable="false">
+              <defs>
+                <linearGradient id="result-droplet-gradient" x1="12%" y1="0%" x2="87%" y2="95%">
+                  <stop offset="0%" class="result-droplet-light"/>
+                  <stop offset="50%" stop-color="currentColor"/>
+                  <stop offset="100%" class="result-droplet-depth"/>
+                </linearGradient>
+              </defs>
+              <path d="M24 3C20 12 6 24 6 36a18 18 0 0 0 36 0C42 24 28 12 24 3Z" fill="url(#result-droplet-gradient)"/>
+              <path d="M19 21c-3 4-7 9-7 15" fill="none" stroke="#fff" stroke-opacity=".66" stroke-width="2.5" stroke-linecap="round"/>
+            </svg>
+            <div class="eyebrow">Research-defined category</div>
+            <div class="result-classification" id="result-classification"></div>
+          </div>
+          <div class="result-gauge">
+              <svg class="result-gauge-ring" viewBox="0 0 240 240" aria-hidden="true" focusable="false">
+                <defs>
+                  <linearGradient id="result-ring-gradient" x1="0%" y1="100%" x2="100%" y2="0%">
+                    <stop offset="0%" class="result-ring-start"/>
+                    <stop offset="52%" class="result-ring-mid"/>
+                    <stop offset="100%" class="result-ring-end"/>
+                  </linearGradient>
+                </defs>
+                <circle class="result-gauge-track" cx="120" cy="120" r="99"/>
+                <circle class="result-gauge-progress" id="result-confidence-ring" cx="120" cy="120" r="99" pathLength="100" transform="rotate(-90 120 120)"/>
+              </svg>
+              <div class="result-gauge-reading" aria-hidden="true"><strong id="result-confidence"></strong><span>Prediction confidence</span></div>
+            <span class="visually-hidden" id="result-confidence-accessible"></span>
+          </div>
+        </div>
+        <div class="result-insight">
+          <svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>
+          <p id="result-explanation"></p>
+        </div>
+        <p class="confidence-caption">Individual prediction confidence and overall model accuracy are separate measures.</p>
+        <div class="notice confidence-warning" id="confidence-warning" role="alert" hidden>Low model confidence: the top class probability is below 60%. Treat this prediction cautiously.</div>
+        <h2 class="card-title">Submitted water quality measurements</h2>
+        <dl class="measurement-list" id="result-measurements"></dl>
+        <p class="result-disclaimer" id="result-disclaimer">Experimental research output only; independent validation is pending. Not an official agency classification or safety certification.</p>
+        <svg class="result-waves" viewBox="0 0 480 24" preserveAspectRatio="none" aria-hidden="true" focusable="false">
+          <path d="M0 15q60-14 120 0t120 0t120 0t120 0v9H0Z"/>
+          <path d="M0 19q60-10 120 0t120 0t120 0t120 0v5H0Z"/>
+        </svg>
+      </article></section>
 
-      <section class="page" id="page-history" aria-labelledby="history-title"><div class="page-heading"><div><div class="eyebrow">Saved records</div><h1 id="history-title">Prediction History</h1><p>Search and review actual model predictions saved in this browser.</p></div><button class="button" type="button" data-go-page="prediction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>New prediction</button></div><article class="card table-card"><div class="history-toolbar"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="history-search" type="search" placeholder="Search IDs, results or measurements" aria-label="Search prediction history"></label><select class="filter-select" id="history-filter" aria-label="Filter by classification"><option value="all">All classes</option><option value="Good">Good</option><option value="Moderate">Moderate</option><option value="Poor">Poor</option></select></div><div class="table-wrap"><table class="history-table"><thead><tr><th>Record ID</th><th>Date &amp; time</th><th>Sampling location</th><th>pH</th><th>Temp °C</th><th>DO mg/L</th><th>EC µS/cm</th><th>Nitrate-N mg/L</th><th>Turbidity NTU</th><th>BOD mg/L</th><th>Class</th><th>Action</th></tr></thead><tbody id="history-table-body"><tr id="history-empty"><td colspan="12" class="table-empty-cell"><div class="table-empty"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/></svg><strong>No predictions recorded</strong><span>Successful model results will appear here.</span></div></td></tr><tr id="history-no-matches" hidden><td colspan="12" class="table-empty-cell"><div class="table-empty"><strong>No matching records</strong><span>Try a different search or classification filter.</span></div></td></tr></tbody></table></div></article><p class="history-note">Sampling location is not collected in the current seven-field form. Measurements shown are the values submitted to the model.</p></section>
+      <section class="page" id="page-history" aria-labelledby="history-title"><div class="page-heading"><div><div class="eyebrow">Saved records</div><h1 id="history-title">Prediction History</h1><p>Search and review actual model predictions saved in this browser.</p></div><button class="button" type="button" data-go-page="prediction"><svg viewBox="0 0 24 24"><path d="M12 5v14m-7-7h14"/></svg>New prediction</button></div><article class="card table-card"><div class="history-toolbar"><label class="search-box"><svg viewBox="0 0 24 24"><circle cx="10.8" cy="10.8" r="6.8"/><path d="m16 16 5 5"/></svg><input id="history-search" type="search" placeholder="Search IDs, results or measurements" aria-label="Search prediction history"></label><select class="filter-select" id="history-filter" aria-label="Filter by classification"><option value="all">All classes</option><option value="Good">Good</option><option value="Moderate">Moderate</option><option value="Poor">Poor</option></select></div><div class="table-wrap"><table class="history-table"><thead><tr><th>Record ID</th><th>Date &amp; time</th><th>Sampling location</th><th>pH</th><th>Temp °C</th><th>DO mg/L</th><th>EC µS/cm</th><th>Nitrate-N mg/L</th><th>Turbidity NTU</th><th>BOD mg/L</th><th>Class</th><th>Confidence</th><th>Action</th></tr></thead><tbody id="history-table-body"><tr id="history-empty"><td colspan="13" class="table-empty-cell"><div class="table-empty"><svg viewBox="0 0 24 24"><path d="M4 5h16v15H4zM8 3v4m8-4v4M4 10h16"/></svg><strong>No predictions recorded</strong><span>Successful model results will appear here.</span></div></td></tr><tr id="history-no-matches" hidden><td colspan="13" class="table-empty-cell"><div class="table-empty"><strong>No matching records</strong><span>Try a different search or classification filter.</span></div></td></tr></tbody></table></div></article><p class="history-note">Sampling location is not collected in the current seven-field form. New predictions use the active model; older saved entries without a model version are historical results and are not relabeled. Entries without probability output show “Not recorded”; confidence is never reconstructed.</p></section>
 
       <section class="page" id="page-scenario-lab" aria-labelledby="scenario-title">
         <div class="scenario-hero">
@@ -108,7 +215,7 @@
           <div class="scenario-hero-copy"><div class="eyebrow">Model based exploration</div><h1 id="scenario-title">Scenario Lab</h1><p>Compare measured values with a hypothetical set and see how the existing AquaCheck model classifies each one.</p><a class="scenario-photo-credit" href="https://unsplash.com/photos/aerial-view-of-green-trees-and-river-9rwDDkWsWec" target="_blank" rel="noopener">Aerial river photo · Ivars Utināns / Unsplash</a></div>
           <span class="scenario-hypothesis-label">Hypothetical scenarios only</span>
         </div>
-        <div class="scenario-notice">Scenario Lab sends both sets of entered measurements to the saved Random Forest model. These comparisons are exploratory and are not saved to Prediction History.</div>
+        <div class="scenario-notice">Scenario Lab sends both sets of entered measurements through the same model used for predictions. These comparisons are exploratory and are not saved to Prediction History.</div>
         <article class="card scenario-card">
           <div class="scenario-card-heading"><div><h2>Set up your comparison</h2><p>Enter an original measurement set, then adjust the hypothetical values.</p></div><button type="button" class="button secondary" id="scenario-copy">Copy original to hypothetical</button></div>
           <div class="scenario-column-heads"><span>Water quality parameter</span><span>Original measurements</span><span>Hypothetical measurements</span></div>
@@ -119,7 +226,7 @@
         </article>
         <section id="scenario-results" class="scenario-results" hidden aria-live="polite">
           <div class="scenario-result-head"><div><div class="eyebrow">Actual model predictions</div><h2>Comparison results</h2></div><span class="scenario-hypothesis-label">Hypothetical scenario · not saved</span></div>
-          <div class="scenario-predictions"><article class="scenario-prediction-card"><span>Original measurements</span><strong id="scenario-original-class"></strong></article><article class="scenario-prediction-card hypothetical-card"><span>Hypothetical measurements</span><strong id="scenario-hypothetical-class"></strong></article></div>
+          <div class="scenario-predictions"><article class="scenario-prediction-card"><span>Original measurements</span><strong id="scenario-original-class"></strong><small id="scenario-original-confidence"></small><span class="scenario-confidence-warning" id="scenario-original-warning" role="alert" hidden>Low confidence; treat this prediction cautiously.</span></article><article class="scenario-prediction-card hypothetical-card"><span>Hypothetical measurements</span><strong id="scenario-hypothetical-class"></strong><small id="scenario-hypothetical-confidence"></small><span class="scenario-confidence-warning" id="scenario-hypothetical-warning" role="alert" hidden>Low confidence; treat this prediction cautiously.</span></article></div>
           <article class="card scenario-chart-card"><div><h3>Parameter comparison</h3><p>Bars show entered values on each parameter’s own scale; exact values and units are shown.</p></div><div class="scenario-legend"><span><i class="legend-original"></i>Original</span><span><i class="legend-hypothetical"></i>Hypothetical</span></div><div id="scenario-chart" class="scenario-chart"></div></article>
           <article class="card scenario-reference-card"><div><h3>Estimated oxygen feature values</h3><p>These values are calculated from entered temperature and dissolved oxygen using the model formulas directly.</p></div><div id="scenario-engineered-values" class="scenario-reference-checks"></div></article>
           <p class="scenario-disclaimer">Experimental Mexico dataset screening only. Good, Moderate, and Poor are dataset/model labels, not official agency classifications. Independent validation is pending.</p>
@@ -128,37 +235,56 @@
 
       <section class="page" id="page-about" aria-labelledby="about-title">
   <div class="page-heading"><div><div class="eyebrow">Project information</div><h1 id="about-title">About AquaCheck</h1><p>AquaCheck: A Web-Based River Water Quality Classification System Using Machine Learning.</p></div></div>
-  <div class="grid about-grid">
-    <article class="card about-card hover-lift">
-      <div class="about-hero"><svg viewBox="0 0 64 64"><path d="M32 5S14 26 14 39a18 18 0 0 0 36 0C50 26 32 5 32 5Z"/><path d="M23 40a9 9 0 0 0 9 9m-2-20 4 4 8-8"/></svg></div>
-      <h2>Purpose and objectives</h2>
-      <p>AquaCheck is an experimental research prototype for classifying river oxygen quality using the Mexico dataset and a Random Forest classifier. It does not assess drinking-water safety.</p>
-      <ul class="about-list"><li>Explore labeled water-quality observations from the final Mexico dataset.</li><li>Enter seven measurements and receive a model classification.</li><li>Keep dataset observations separate from saved user predictions.</li></ul>
-      <h2>Intended application</h2><p>Use AquaCheck for exploratory river oxygen-quality screening only. User-entered measurements are not official monitoring records or regulatory determinations.</p>
+        <div class="grid about-grid">
+    <article class="card about-card about-overview">
+      <h2>Purpose</h2>
+      <p>AquaCheck is an experimental tool for screening river oxygen quality from seven sample measurements. Saved user predictions are separate from historical dataset observations and official monitoring records.</p>
     </article>
-    <article class="card about-card hover-lift">
+    <article class="card about-card about-methodology">
       <h2>Dataset and methodology</h2>
-      <p>The final Mexico dataset contains 10,243 original observations from UNEP GEMS/Water Global Freshwater Quality Archive (GFQA) Version 3: 8,184 training records and 2,059 testing records. The final model is a Random Forest classifier with seven user inputs and nine model features.</p>
-      <h3 class="card-title">Overall performance on the testing split</h3>
-      <p>Accuracy was 91.79%: 1,890 correct predictions and 169 incorrect predictions out of 2,059 testing records.</p>
-      <h3 class="card-title">Weighted-average metrics</h3>
-      <div class="table-wrap"><table class="criteria-table"><thead><tr><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead><tbody><tr><td>91.77%</td><td>91.79%</td><td>91.77%</td></tr></tbody></table></div>
-      <h3 class="card-title">Macro-average metrics</h3>
-      <div class="table-wrap"><table class="criteria-table"><thead><tr><th>Precision</th><th>Recall</th><th>F1-score</th></tr></thead><tbody><tr><td>88.40%</td><td>87.11%</td><td>87.73%</td></tr></tbody></table></div>
-      <h3 class="card-title">Class-level performance</h3>
-      <div class="table-wrap"><table class="criteria-table"><thead><tr><th>Class</th><th>Precision</th><th>Recall</th><th>F1-score</th><th>Support</th></tr></thead><tbody><tr><td>Good</td><td>95.35%</td><td>96.53%</td><td>95.94%</td><td>1,382</td></tr><tr><td>Moderate</td><td>78.30%</td><td>78.51%</td><td>78.40%</td><td>363</td></tr><tr><td>Poor</td><td>91.55%</td><td>86.31%</td><td>88.85%</td><td>314</td></tr></tbody></table></div>
-      <p>Seven user measurements are expanded to nine model features. The backend calculates estimated oxygen solubility and estimated oxygen saturation using the model’s feature engineering formulas.</p>
-      <div class="tech-list"><div class="tech-item"><span>User inputs</span><strong>Seven water measurements</strong></div><div class="tech-item"><span>Model features</span><strong>Nine, including two derived</strong></div><div class="tech-item"><span>Class labels</span><strong>Good · Moderate · Poor</strong></div></div>
-      <div class="notice"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg><span>The artifact describes oxygen-quality labels using criteria adapted from CONAGUA. Good, Moderate, and Poor are dataset/model labels, not official agency classifications or safety certifications.</span></div>
+      <p>Pretraining used 354 records from India and Montenegro combined. The exported metadata gives no country-level breakdown. Fine-tuning and evaluation used 10,243 Mexico observations (8,184 training and 2,059 testing). Dashboard parameter counts use non-missing numeric values from the Mexico CSV.</p>
+      <p>The hybrid averages class probabilities from a Random Forest and a fine-tuned neural network with equal weights. Only the neural network uses scaled inputs. The class probabilities are aligned and normalized before classification.</p>
+      <p>Good, Moderate, and Poor are research categories adapted from CONAGUA dissolved-oxygen saturation criteria. The exact thresholds are undocumented in this snapshot. The categories carry no official agency or regulatory status.</p>
+      <h3 class="card-title">Hybrid model performance on the Mexico testing split</h3>
+      <p>The tables use exported evaluation data from the same test split used during model development. Model confidence comes from the normalized probabilities, and predictions below 60% show a caution notice.</p>
+      <h3 class="card-title">Performance comparison</h3>
+      <div class="table-wrap"><table class="criteria-table"><thead><tr><th>Model</th><th>Accuracy</th><th>Macro precision</th><th>Macro recall</th><th>Macro F1</th><th>Poor recall</th><th>Poor→Good</th><th>Avg confidence</th><th>Log loss</th></tr></thead><tbody id="performance-comparison-body"><tr><td colspan="9">Loading exported comparison…</td></tr></tbody></table></div>
+      <h3 class="card-title">Hybrid model confusion matrix</h3>
+      <div class="matrix-wrap">
+              <table class="confusion-matrix">
+                <caption class="visually-hidden">Confusion matrix. Rows show actual categories and columns show predicted categories.</caption>
+                <thead>
+                  <tr><td></td><th class="matrix-axis" colspan="3" scope="colgroup">Predicted</th></tr>
+                  <tr><th class="matrix-axis">Actual</th></tr>
+                </thead>
+                <tbody id="about-confusion-body"><tr><td colspan="4">Loading evaluation…</td></tr></tbody>
+              </table>
+              <div class="matrix-footer" hidden>
+                <dl class="matrix-summary">
+                  <div><dt>Correct predictions</dt><dd data-matrix-correct></dd></div>
+                  <div><dt>Overall accuracy</dt><dd data-matrix-accuracy></dd></div>
+                </dl>
+                <ul class="matrix-legend">
+                  <li class="matrix-key-correct">Correct Predictions</li>
+                  <li class="matrix-key-incorrect">Incorrect Predictions</li>
+                </ul>
+              </div>
+            </div>
+      <p>The original Random Forest made 10 Poor-to-Good errors on this split. The hybrid made 6. The full dataset has 6,774 Good, 1,927 Moderate, and 1,542 Poor labels. Because Good is the largest class, macro and class-level metrics help show how the model performs on less common classes.</p>
     </article>
     <article class="card about-card reference-card">
       <div class="section-head"><div><h2>Engineered model features</h2><p>Calculated by the Python backend for each prediction.</p></div><span class="reference-tag">Nine total features</span></div>
       <div class="table-wrap"><table class="criteria-table"><thead><tr><th>Feature</th><th>Training formula</th></tr></thead><tbody><tr><td>Estimated_DO_Solubility</td><td>14.652 − 0.41022 × temp + 0.007991 × temp² − 0.000077774 × temp³</td></tr><tr><td>Estimated_DO_Saturation</td><td>DO_mg_L ÷ Estimated_DO_Solubility × 100</td></tr></tbody></table></div>
       <p class="small-note">The measured DO_Saturation_pct and Oxygen_Quality_Class dataset columns are not prediction inputs. The model receives seven user-entered features and these two formula-derived values.</p>
     </article>
-    <article class="card about-card hover-lift">
-      <h2>Research limitations</h2>
-      <ul class="about-list"><li>Moderate classification remains an area for improvement, with lower precision, recall, and F1-score than the other two classes.</li><li>The 2,059-record test set was repeatedly evaluated during model experimentation. Fresh independent validation is necessary before drawing conclusions about field performance.</li><li>The reported test accuracy is an aggregate evaluation metric, not a probability or a guarantee for any individual prediction.</li><li>Good, Moderate, and Poor are dataset/model labels and are not official CONAGUA classifications or regulatory compliance results.</li><li>AquaCheck classifies river oxygen quality; it does not measure live conditions or assess drinking-water safety.</li></ul>
+    <article class="card about-card about-limitations" aria-labelledby="about-limitations-title">
+      <h2 id="about-limitations-title"><svg viewBox="0 0 24 24" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="9"/><path d="M12 11v5m0-8h.01"/></svg>Research Limitations</h2>
+      <ul class="about-list">
+        <li>Predictions are based on historical river water-quality measurements.</li>
+        <li>Independent validation in other locations is still pending.</li>
+        <li>Prediction confidence does not guarantee correctness.</li>
+        <li>Results are preliminary oxygen-quality assessments, not drinking-water safety certifications.</li>
+      </ul>
     </article>
   </div>
 </section>

@@ -37,7 +37,34 @@
     event.preventDefault();
     showPage(link.dataset.pageLink);
   }));
-  document.querySelectorAll('[data-go-page]').forEach(button => button.addEventListener('click', () => showPage(button.dataset.goPage)));
+  document.querySelectorAll('[data-go-page]:not(.welcome-start)').forEach(button => button.addEventListener('click', () => showPage(button.dataset.goPage)));
+  const homeStart = document.querySelector('#page-welcome .welcome-start');
+  const homePanel = homeStart.closest('.welcome-panel');
+  const homeTransition = document.querySelector('.welcome-transition');
+  homeStart.addEventListener('click', async () => {
+    if (!homeTransition.hidden) return;
+    const destination = homeStart.dataset.goPage;
+    if (window.matchMedia('(prefers-reduced-motion: reduce)').matches || !homeTransition.animate) {
+      showPage(destination);
+      return;
+    }
+
+    homeTransition.hidden = false;
+    const exitTiming = {duration: 320, easing: 'ease-in-out', fill: 'forwards'};
+    const panelExit = homePanel.animate([{opacity: 1, transform: 'scale(1)'}, {opacity: 0, transform: 'scale(1.025)'}], exitTiming);
+    try {
+      const cover = homeTransition.animate([{opacity: 0}, {opacity: 1}], exitTiming);
+      await Promise.all([panelExit.finished, cover.finished]);
+      if (document.body.classList.contains('welcome-active')) showPage(destination);
+      await homeTransition.animate([{opacity: 1}, {opacity: 0}], {
+        duration: 380, easing: 'ease-out'
+      }).finished;
+    } finally {
+      panelExit.cancel();
+      homeTransition.hidden = true;
+      homeTransition.getAnimations().forEach(animation => animation.cancel());
+    }
+  });
   document.querySelector('.mobile-menu').addEventListener('click', () => {
     const open = sidebar.classList.toggle('open');
     document.querySelector('.mobile-menu').setAttribute('aria-expanded', String(open));
@@ -153,7 +180,11 @@
     const response = await fetch('/predict', {method:'POST', headers:{'Content-Type':'application/json', 'Accept':'application/json'}, body:JSON.stringify(payload)});
     const data = await response.json().catch(() => ({}));
     if (!response.ok) throw new Error(data.error || 'The model could not complete the scenario prediction.');
-    if (!['Good','Moderate','Poor'].includes(data.prediction)) throw new Error('The model returned an unexpected classification.');
+    if (!['Good','Moderate','Poor'].includes(data.prediction)
+        || !Number.isFinite(data.confidence_percent)
+        || data.confidence_percent < 0 || data.confidence_percent > 100) {
+      throw new Error('The model returned an unexpected classification or confidence value.');
+    }
     return data;
   }
 
@@ -164,6 +195,10 @@
     hypotheticalLabel.textContent = hypothetical.prediction;
     originalLabel.className = `scenario-class-result class-${original.prediction.toLowerCase()}`;
     hypotheticalLabel.className = `scenario-class-result class-${hypothetical.prediction.toLowerCase()}`;
+    document.querySelector('#scenario-original-confidence').textContent = `Prediction confidence: ${formatConfidence(original.confidence_percent)}`;
+    document.querySelector('#scenario-hypothetical-confidence').textContent = `Prediction confidence: ${formatConfidence(hypothetical.confidence_percent)}`;
+    document.querySelector('#scenario-original-warning').hidden = !(original.confidence_percent < original.confidence_warning_threshold_percent);
+    document.querySelector('#scenario-hypothetical-warning').hidden = !(hypothetical.confidence_percent < hypothetical.confidence_warning_threshold_percent);
     const chart = document.querySelector('#scenario-chart');
     const engineeredValues = document.querySelector('#scenario-engineered-values');
     chart.replaceChildren();
@@ -303,10 +338,11 @@
             : '';
         throw new Error([data.error || 'The prediction request could not be completed.', fieldErrors].filter(Boolean).join(' '));
       }
-      if (!['Good', 'Moderate', 'Poor'].includes(data.prediction) || !data.measurements) {
+      if (!['Good', 'Moderate', 'Poor'].includes(data.prediction) || !data.measurements
+          || !Number.isFinite(data.confidence_percent) || data.confidence_percent < 0 || data.confidence_percent > 100) {
         throw new Error('The server returned an unexpected prediction response.');
       }
-      const record = {id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, createdAt: new Date().toISOString(), prediction: data.prediction, measurements: data.measurements, disclaimer: data.disclaimer};
+      const record = {id: `${Date.now()}-${Math.random().toString(36).slice(2)}`, createdAt: new Date().toISOString(), prediction: data.prediction, confidencePercent: data.confidence_percent, modelAccuracyPercent: data.model_accuracy_percent, modelVersion: data.model_name, confidenceWarningThresholdPercent: data.confidence_warning_threshold_percent, measurements: data.measurements, disclaimer: data.disclaimer};
       displayResult(record);
       records.unshift(record);
       records = records.slice(0, 30);
@@ -334,23 +370,58 @@
     Object.values(inputs).forEach(input => input.setCustomValidity(''));
   });
 
+  let resultConfidenceFrame;
+  const resultMotionPreference = window.matchMedia('(prefers-reduced-motion: reduce)');
+
+  function renderResultConfidence(value) {
+    cancelAnimationFrame(resultConfidenceFrame);
+    const reading = document.querySelector('#result-confidence');
+    const ring = document.querySelector('#result-confidence-ring');
+    const formatted = formatConfidence(value);
+    document.querySelector('#result-confidence-accessible').textContent = `Prediction confidence: ${formatted}`;
+
+    function update(percent, label = formatConfidence(percent)) {
+      reading.textContent = label;
+      ring.setAttribute('stroke-dasharray', `${percent} 100`);
+      ring.style.opacity = percent > 0 ? '1' : '0';
+    }
+
+    if (formatted === 'Not recorded' || value === 0 || resultMotionPreference.matches) {
+      update(formatted === 'Not recorded' ? 0 : value, formatted);
+      return;
+    }
+
+    update(0);
+    let start;
+    function animate(timestamp) {
+      start ??= timestamp;
+      const progress = Math.min((timestamp - start) / 950, 1);
+      if (progress === 1 || resultMotionPreference.matches) {
+        update(value, formatted);
+        return;
+      }
+      update(value * (1 - (1 - progress) ** 3));
+      resultConfidenceFrame = requestAnimationFrame(animate);
+    }
+    resultConfidenceFrame = requestAnimationFrame(animate);
+  }
+
   function displayResult(record) {
     const empty = document.querySelector('#results-empty');
     const card = document.querySelector('#results-card');
     const classification = document.querySelector('#result-classification');
-    const badge = document.querySelector('#result-badge');
+    const warning = document.querySelector('#confidence-warning');
     const measurements = document.querySelector('#result-measurements');
     empty.hidden = true;
     card.hidden = false;
     card.dataset.classification = record.prediction.toLowerCase();
     classification.textContent = record.prediction;
-    badge.textContent = new Date(record.createdAt).toLocaleString();
-    const explanations = {
-      Good: 'Good is a research-defined category based on labels in the Mexico dataset; independent field validation is pending. This is not an official agency classification or drinking-water safety certification.',
-      Moderate: 'Moderate is a research-defined category based on labels in the Mexico dataset; independent field validation is pending. This is not an official agency classification or drinking-water safety certification.',
-      Poor: 'Poor is a research-defined category based on labels in the Mexico dataset; independent field validation is pending. This is not an official agency classification or drinking-water safety certification.'
-    };
-    document.querySelector('#result-explanation').textContent = explanations[record.prediction];
+    renderResultConfidence(record.confidencePercent);
+    const hasConfidence = Number.isFinite(record.confidencePercent);
+    const warningThreshold = Number.isFinite(record.confidenceWarningThresholdPercent)
+      ? record.confidenceWarningThresholdPercent : 60;
+    warning.hidden = !hasConfidence || record.confidencePercent >= warningThreshold;
+    document.querySelector('#result-explanation').textContent = `${record.prediction} is a research-defined category based on labels in the Mexico dataset.`;
     measurements.replaceChildren();
     Object.entries(parameterLabels).forEach(([key, [label, unit]]) => {
       const term = document.createElement('dt');
@@ -359,7 +430,17 @@
       value.textContent = `${record.measurements[key]} ${unit}`;
       measurements.append(term, value);
     });
-    document.querySelector('#result-disclaimer').textContent = 'Experimental Mexico research output only; independent validation is pending. Not an official agency classification or safety certification.';
+    document.querySelector('.confidence-caption').textContent = hasConfidence
+      ? (record.modelVersion
+        ? `Individual prediction confidence from the normalized ensemble probability. Overall model accuracy is ${Number.isFinite(record.modelAccuracyPercent) ? `${record.modelAccuracyPercent.toFixed(2)}%` : 'reported separately'}; it is a separate measure.`
+        : 'This is a saved prediction from the previous model version. Its confidence is historical; current model accuracy is reported separately on the Dashboard.')
+      : 'Confidence was not recorded for this older saved prediction; no confidence value is reconstructed.';
+    document.querySelector('#result-disclaimer').textContent = 'Experimental Mexico research output only; model probabilities are not a guarantee of correctness. Independent validation is pending. Not an official agency classification or safety certification.';
+  }
+
+  function formatConfidence(value) {
+    return Number.isFinite(value) && value >= 0 && value <= 100
+      ? `${value.toFixed(2)}%` : 'Not recorded';
   }
 
   function loadHistory() {
@@ -400,6 +481,8 @@
       const result = document.createElement('td');
       result.textContent = record.prediction;
       result.className = `history-class history-class-${record.prediction.toLowerCase()}`;
+      const confidence = document.createElement('td');
+      confidence.textContent = formatConfidence(record.confidencePercent);
       const action = document.createElement('td');
       const view = document.createElement('button');
       view.type = 'button';
@@ -407,7 +490,7 @@
       view.textContent = 'View';
       view.addEventListener('click', () => { displayResult(record); showPage('results'); });
       action.append(view);
-      row.append(recordId, date, sample, ...measurementCells, result, action);
+      row.append(recordId, date, sample, ...measurementCells, result, confidence, action);
       body.append(row);
     });
     filterHistory();
@@ -438,12 +521,15 @@
       const date = document.createElement('time');
       date.dateTime = record.createdAt;
       date.textContent = new Date(record.createdAt).toLocaleString();
+      const confidence = document.createElement('span');
+      confidence.className = 'recent-confidence';
+      confidence.textContent = `Confidence: ${formatConfidence(record.confidencePercent)}`;
       const view = document.createElement('button');
       view.type = 'button';
       view.className = 'text-link';
       view.textContent = 'View result';
       view.addEventListener('click', () => { displayResult(record); showPage('results'); });
-      item.append(label, date, view);
+      item.append(label, date, confidence, view);
       panel.append(item);
     });
   }
@@ -484,56 +570,175 @@
       const response = await fetch('/api/dashboard', {headers: {'Accept': 'application/json'}});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load dataset summary.');
-      document.querySelector('#average-ph').textContent = displayNumber(data.averages.pH);
-      document.querySelector('#average-temperature').textContent = displayNumber(data.averages.Temperature_C);
-      document.querySelector('#average-do').textContent = displayNumber(data.averages.DO_mg_L);
-      document.querySelector('#observation-count').textContent = numberFormat.format(data.total_observations);
-      document.querySelector('#dataset-date-range').textContent = data.date_range.start && data.date_range.end
-        ? `${data.date_range.start} to ${data.date_range.end}`
-        : 'Sample dates unavailable';
-      document.querySelector('#class-chart-total').textContent = `${numberFormat.format(data.total_observations)} classified observations`;
-      const total = Object.values(data.class_counts).reduce((sum, count) => sum + count, 0);
-      const chart = document.querySelector('#class-chart');
-      chart.replaceChildren();
-      [['Good', '#45d39b'], ['Moderate', '#f0b94f'], ['Poor', '#ee788b']].forEach(([name, color]) => {
-        const count = data.class_counts[name] || 0;
-        const percent = total ? (count / total) * 100 : 0;
-        document.querySelector(`#class-count-${name.toLowerCase()}`).textContent = `${numberFormat.format(count)} observations · ${percent.toFixed(1)}%`;
-        const row = document.createElement('div');
-        row.className = 'class-bar-row';
-        const label = document.createElement('span');
-        label.textContent = name;
-        const track = document.createElement('div');
-        track.className = 'class-bar-track';
-        const fill = document.createElement('div');
-        fill.className = 'class-bar-fill';
-        fill.style.setProperty('--bar', color);
-        fill.style.width = `${percent}%`;
-        track.append(fill);
-        const value = document.createElement('span');
-        value.className = 'class-bar-count';
-        value.textContent = numberFormat.format(count);
-        row.append(label, track, value);
-        chart.append(row);
+      renderDashboardMeasurements(data);
+      const performance = data.model_performance;
+      renderConfusionMatrices(data.confusion_matrix, performance?.accuracy_percent);
+      renderPerformanceComparison(data.performance_comparison);
+      const metricValues = performance ? {
+        '#metric-accuracy': `${performance.accuracy_percent.toFixed(2)}%`,
+        '#metric-macro-precision': `${performance.macro_precision_percent.toFixed(2)}%`,
+        '#metric-macro-recall': `${performance.macro_recall_percent.toFixed(2)}%`,
+        '#metric-macro-f1': `${performance.macro_f1_percent.toFixed(2)}%`,
+        '#metric-poor-recall': `${performance.poor_recall_percent.toFixed(2)}%`,
+        '#metric-average-confidence': `${performance.average_prediction_confidence_percent.toFixed(2)}%`,
+        '#metric-log-loss': performance.log_loss.toFixed(4)
+      } : null;
+      document.querySelectorAll('.performance-layout strong').forEach(node => {
+        node.textContent = metricValues ? metricValues[`#${node.id}`] : 'Unavailable';
       });
-      const averageGrid = document.querySelector('#average-grid');
-      averageGrid.replaceChildren();
-      Object.entries(datasetLabels).forEach(([key, [label, unit]]) => {
-        const item = document.createElement('div');
-        item.className = 'average-item';
-        const name = document.createElement('span');
-        name.textContent = label;
-        const value = document.createElement('strong');
-        value.textContent = `${displayNumber(data.averages[key])} ${unit}`;
-        item.append(name, value);
-        averageGrid.append(item);
-      });
+      document.querySelector('.performance-accuracy-progress').setAttribute('stroke-dasharray', `${performance?.accuracy_percent ?? 0} 100`);
     } catch (error) {
-      document.querySelectorAll('#average-ph, #average-temperature, #average-do, #observation-count, #class-chart-total, #dataset-date-range').forEach(node => { node.textContent = 'Unavailable'; });
-      document.querySelector('#average-grid').textContent = error.message;
-      document.querySelector('#class-chart').textContent = error.message;
-      document.querySelectorAll('#class-count-good, #class-count-moderate, #class-count-poor').forEach(node => { node.textContent = 'Unavailable'; });
+      document.querySelectorAll('#average-ph, #average-temperature, #average-do, #observation-count, #dataset-date-range, .performance-layout strong').forEach(node => { node.textContent = 'Unavailable'; });
+      document.querySelector('.performance-accuracy-progress').setAttribute('stroke-dasharray', '0 100');
+      document.querySelector('#average-grid').textContent = 'Dataset statistics could not be loaded.';
+      document.querySelector('#prediction-average-grid').textContent = 'Dataset statistics could not be loaded.';
+      document.querySelector('#parameter-record-chart').textContent = error.message;
+      renderConfusionMatrices(null);
+      document.querySelector('#performance-comparison-body').textContent = 'Unavailable';
     }
+  }
+
+  function renderDashboardMeasurements(data) {
+    const {averages, available_record_counts: counts, date_range: dates} = data;
+    document.querySelector('#average-ph').textContent = displayNumber(averages?.pH);
+    document.querySelector('#average-temperature').textContent = displayNumber(averages?.Temperature_C);
+    document.querySelector('#average-do').textContent = displayNumber(averages?.DO_mg_L);
+    document.querySelector('#observation-count').textContent = displayNumber(data.total_observations);
+    document.querySelector('#dataset-date-range').textContent = dates.start && dates.end
+      ? `${dates.start} to ${dates.end}`
+      : 'Sample dates unavailable';
+    if (averages && counts) {
+      renderParameterRecordCounts(counts);
+      renderDatasetAverages(averages, counts, '#average-grid');
+      renderDatasetAverages(averages, counts, '#prediction-average-grid');
+    } else {
+      document.querySelectorAll('#average-grid, #prediction-average-grid, #parameter-record-chart').forEach(node => {
+        node.textContent = 'Dataset statistics could not be loaded.';
+      });
+    }
+  }
+
+  function renderDatasetAverages(averages, counts, selector) {
+    const container = document.querySelector(selector);
+    if (!container) return;
+    container.replaceChildren();
+    Object.entries(datasetLabels).forEach(([key, [label, unit]]) => {
+      const item = document.createElement('div');
+      item.className = 'average-item';
+      const name = document.createElement('span');
+      name.textContent = label;
+      const value = document.createElement('strong');
+      value.textContent = `${displayNumber(averages[key])} ${unit}`;
+      const count = document.createElement('small');
+      count.textContent = `${numberFormat.format(Number(counts[key] || 0))} records`;
+      item.append(name, value, count);
+      container.append(item);
+    });
+  }
+
+  function renderParameterRecordCounts(counts) {
+    const container = document.querySelector('#parameter-record-chart');
+    container.replaceChildren();
+    const maximum = Math.max(1, ...Object.values(counts));
+    Object.entries(datasetLabels).forEach(([key, [label, unit]]) => {
+      const count = Number(counts[key] || 0);
+      const row = document.createElement('div');
+      row.className = 'record-count-row';
+      const name = document.createElement('span');
+      name.className = 'record-count-label';
+      name.textContent = `${label} (${unit})`;
+      const track = document.createElement('div');
+      track.className = 'record-count-track';
+      const fill = document.createElement('div');
+      fill.className = 'record-count-fill';
+      fill.style.width = `${count / maximum * 100}%`;
+      track.append(fill);
+      const value = document.createElement('strong');
+      value.className = 'record-count-value';
+      value.textContent = numberFormat.format(count);
+      row.append(name, track, value);
+      container.append(row);
+    });
+  }
+
+  function renderConfusionMatrices(matrixData, accuracy) {
+    document.querySelectorAll('#dashboard-confusion-body, #about-confusion-body').forEach(body => {
+      const matrix = body.closest('table');
+      const columns = matrix.tHead.rows[1];
+      const footer = matrix.nextElementSibling;
+      columns.replaceChildren(columns.cells[0]);
+      body.replaceChildren();
+      footer.hidden = !matrixData;
+      if (!matrixData) {
+        const cell = body.insertRow().insertCell();
+        cell.colSpan = 4;
+        cell.textContent = 'Model evaluation unavailable.';
+        return;
+      }
+
+      const {labels, values} = matrixData;
+      matrix.tHead.rows[0].cells[1].colSpan = labels.length;
+      labels.forEach((label, rowIndex) => {
+        const predicted = document.createElement('th');
+        predicted.scope = 'col';
+        predicted.textContent = label;
+        columns.append(predicted);
+
+        const row = body.insertRow();
+        const actual = document.createElement('th');
+        actual.scope = 'row';
+        actual.textContent = label;
+        row.append(actual);
+        values[rowIndex].forEach((value, columnIndex) => {
+          const cell = row.insertCell();
+          const predictedLabel = labels[columnIndex];
+          const count = numberFormat.format(value);
+          const correct = rowIndex === columnIndex;
+          cell.className = correct ? 'matrix-correct' : 'matrix-incorrect';
+          cell.textContent = count;
+          cell.title = `Actual ${label}, predicted ${predictedLabel}: ${count} (${correct ? 'correct' : 'incorrect'}).`;
+          cell.setAttribute('aria-label', cell.title);
+        });
+      });
+      const correct = values.reduce((count, row, index) => count + row[index], 0);
+      footer.querySelector('[data-matrix-correct]').textContent = numberFormat.format(correct);
+      footer.querySelector('[data-matrix-accuracy]').textContent = Number.isFinite(accuracy) ? `${accuracy.toFixed(2)}%` : 'Unavailable';
+    });
+  }
+
+  function renderPerformanceComparison(rows) {
+    const body = document.querySelector('#performance-comparison-body');
+    if (!body) return;
+    body.replaceChildren();
+    if (!Array.isArray(rows) || rows.length === 0) {
+      const row = document.createElement('tr');
+      const cell = document.createElement('td');
+      cell.colSpan = 9;
+      cell.textContent = 'Exported comparison is unavailable.';
+      row.append(cell);
+      body.append(row);
+      return;
+    }
+    rows.forEach(result => {
+      const row = document.createElement('tr');
+      const columns = [
+        result.Model,
+        `${Number(result['Accuracy (%)']).toFixed(2)}%`,
+        `${Number(result['Precision (%)']).toFixed(2)}%`,
+        `${Number(result['Recall (%)']).toFixed(2)}%`,
+        `${Number(result['F1 Score (%)']).toFixed(2)}%`,
+        `${Number(result['Poor Recall (%)']).toFixed(2)}%`,
+        numberFormat.format(Number(result['Poor to Good'])),
+        `${Number(result['Average Confidence (%)']).toFixed(2)}%`,
+        Number(result['Log Loss']).toFixed(4)
+      ];
+      columns.forEach(value => {
+        const cell = document.createElement('td');
+        cell.textContent = value;
+        row.append(cell);
+      });
+      body.append(row);
+    });
   }
 
   function displayNumber(value) {
@@ -548,7 +753,7 @@
       const response = await fetch(`/api/chart-data?measurement=${encodeURIComponent(measurement)}`, {headers: {'Accept': 'application/json'}});
       const data = await response.json();
       if (!response.ok) throw new Error(data.error || 'Could not load chart data.');
-      document.querySelector('#measurement-chart-subtitle').textContent = `${data.label} · yearly mean across the Mexico water-quality dataset`;
+      document.querySelector('#measurement-chart-subtitle').textContent = `${data.label} · yearly averages`;
       drawMeasurementChart(chart, data.points, data.label);
     } catch (error) {
       chart.textContent = error.message;
@@ -567,7 +772,7 @@
     const svg = document.createElementNS(ns, 'svg');
     svg.setAttribute('viewBox', '0 0 900 220');
     svg.setAttribute('role', 'img');
-    svg.setAttribute('aria-label', `${label} yearly average from actual Mexico dataset records`);
+    svg.setAttribute('aria-label', `${label} yearly averages`);
     const title = document.createElementNS(ns, 'title');
     title.textContent = `${label} yearly average`;
     svg.append(title);

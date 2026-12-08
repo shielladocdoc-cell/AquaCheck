@@ -1,0 +1,65 @@
+{
+    "model_name": "Hybrid Ensemble Model",
+    "method": "Soft Voting Ensemble",
+    "source_countries": [
+        "India",
+        "Montenegro"
+    ],
+    "target_country": "Mexico",
+    "source_records": 354,
+    "mexico_records": 10243,
+    "training_records": 8184,
+    "testing_records": 2059,
+    "features": [
+        "pH",
+        "Temperature_C",
+        "DO_mg_L",
+        "EC_uS_cm",
+        "Nitrate_as_N_mg_L",
+        "Turbidity",
+        "BOD_mg_L",
+        "Estimated_DO_Solubility",
+        "Estimated_DO_Saturation"
+    ],
+    "classes": [
+        "Good",
+        "Moderate",
+        "Poor"
+    ],
+    "rf_weight": 0.5,
+    "nn_weight": 0.5,
+    "metrics": {
+        "Model": "Hybrid Ensemble Model",
+        "Accuracy (%)": 91.64643030597377,
+        "Precision (%)": 87.14209833166854,
+        "Recall (%)": 88.51140103087342,
+        "F1 Score (%)": 87.78681848185057,
+        "Poor Recall (%)": 88.85350318471338,
+        "Poor to Good": 6,
+        "Average Confidence (%)": 90.68320608680528,
+        "Log Loss": 0.21923545742504066
+    },
+    "confusion_matrix": [
+        [
+            1311,
+            65,
+            6
+        ],
+        [
+            36,
+            297,
+            30
+        ],
+        [
+            6,
+            29,
+            279
+        ]
+    ],
+    "confusion_matrix_labels": [
+        "Good",
+        "Moderate",
+        "Poor"
+    ],
+    "independent_validation": false
+}

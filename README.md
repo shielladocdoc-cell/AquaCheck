@@ -1,8 +1,8 @@
 # AquaCheck
 
-AquaCheck is a Flask research prototype for classifying river oxygen quality from seven user-entered water measurements. It combines a saved Random Forest model with an interactive dashboard, a hypothetical Scenario Lab, and browser-local prediction history.
+AquaCheck is a Flask research prototype for classifying river oxygen quality from seven user-entered water measurements. Its active predictor combines an exported Random Forest and fine-tuned neural network using 50/50 soft voting. The app also includes an interactive dashboard, a hypothetical Scenario Lab, and browser-local prediction history.
 
-> **Research use only.** Good, Moderate, and Poor are model labels derived from a research labeling process that adapted selected CONAGUA dissolved-oxygen criteria. They are not official CONAGUA classifications, regulatory decisions, or drinking-water safety results. Philippine-specific accuracy has not been established, and fresh independent validation is still needed.
+> **Research use only.** Good, Moderate, and Poor are model labels derived from a research labeling process that adapted selected CONAGUA dissolved-oxygen criteria. They are not official CONAGUA classifications, regulatory decisions, or drinking-water safety results. Independent validation on new Mexico stations and other regions is still pending.
 
 ## Problem statement
 
@@ -11,20 +11,30 @@ River water-quality measurements can be difficult to interpret consistently. Thi
 ## Objectives
 
 - Build a web interface for entering seven river water-quality measurements.
-- Return a Good, Moderate, or Poor model classification using the saved Random Forest.
-- Show dataset summaries and trends based on the packaged Mexico dataset.
+- Return a Good, Moderate, or Poor model classification using the exported hybrid ensemble.
+- Show dataset summaries and trends based on the locally supplied Mexico dataset.
 - Let users compare measured and hypothetical inputs in Scenario Lab.
 - Keep successful user predictions in browser-local history.
 
 ## Dataset source and description
 
-The packaged final dataset is a 10,243-row Mexico river-station subset attributed to the UNEP GEMS/Water Global Freshwater Quality Archive (GFQA), Version 3. It covers observations dated 2017–2021 and includes the seven model input measurements, sample metadata, measured dissolved-oxygen saturation, and the research target `Oxygen_Quality_Class` (Good, Moderate, Poor). The app uses this CSV for dashboard summaries and historical observation browsing; user predictions are separate.
+The AquaCheck dataset is a processed 10,243-row Mexico river-station subset attributed to the UNEP GEMS/Water Global Freshwater Quality Archive (GFQA), Version 3. It covers 2017–2021 and includes the seven input measurements, sample metadata, measured dissolved-oxygen saturation, and the research label `Oxygen_Quality_Class` (Good, Moderate, Poor). The app uses the CSV for dashboard summaries, trends, and historical observations.
 
-The source archive describes its included data as available under an open-data policy equivalent to CC BY 4.0. Retain attribution when redistributing derived data. Original measurements remain attributable to their data providers, so confirm that the exact included records and any school or institutional rules permit republication before making the repository public. The app dataset is a processed subset, not the full GFQA archive.
+### Download and place the dataset
+
+1. Obtain the exact prepared file, `aquacheck_mexico_FINAL_dataset.csv`, from the AquaCheck project team or its approved handoff. The project has no verified public download for this processed file.
+2. Create a `models_mexico` folder at the repository root and save the file as `models_mexico/aquacheck_mexico_FINAL_dataset.csv`.
+3. The expected file has 10,243 observations and 16 columns. The current local copy has SHA-256 `9CE899C956A1BA08CB714A5D6B36CA396E2A121C5CBC35ACAB4C7D7D9BBA618C`. Use `Get-FileHash models_mexico/aquacheck_mexico_FINAL_dataset.csv -Algorithm SHA256` on Windows or `shasum -a 256 models_mexico/aquacheck_mexico_FINAL_dataset.csv` on macOS/Linux to check an exact copy.
+
+The [GFQA v3 download on Zenodo](https://zenodo.org/records/18459694) provides the upstream `GFQA_v3.zip`. It contains parameter-level data and supporting metadata. AquaCheck requires the team's prepared CSV, including its derived research labels. Renaming an upstream CSV will not reproduce it. The exact preparation and labeling workflow is unavailable in this snapshot.
+
+Zenodo lists GFQA v3 under [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/), and [GEMStat confirms](https://gemstat.org/update-gfqa/) that the open archive may be reused with attribution. The exact provenance and redistribution clearance for AquaCheck's processed CSV and added labels have not been verified. The CSV stays local and is excluded by `.gitignore`. Before publishing it separately, verify the source records and permission to release the added labels, credit the archive creators and applicable data providers, link the license, and describe the processing and labeling changes.
+
+With the dataset absent, predictions and exported model evaluation can still run. Dataset-dependent summaries, historical trends and records, and the complete integration suite require the CSV.
 
 ## Data preprocessing
 
-The packaged CSV has 10,243 rows and 16 columns. The inspected file has no missing values in the seven input measurements, date, station, country, water type, or target; `Water Body Name` is empty throughout. All rows identify Mexico and `River station`.
+The local CSV has no missing values in the seven input measurements, date, station, country, water type, or target. `Water Body Name` is empty throughout. All rows identify Mexico and `River station`.
 
 At runtime, the Flask app parses sample dates, converts the seven measurement columns to numeric values for summaries and charts, and exposes `Oxygen_Quality_Class` as the displayed research label. For prediction, the backend validates seven finite numeric inputs and derives two model features. The measured `DO_Saturation_pct` column and the target label are not supplied to the model.
 
@@ -36,10 +46,12 @@ The saved artifact records that the oxygen-quality labels adapt CONAGUA dissolve
 
 ## Machine-learning methodology
 
-- **Final estimator:** Random Forest (`RandomForestClassifier`), stored in `models_mexico/aquacheck_mexico_FINAL_model.joblib`.
+- **Active predictor:** 50/50 soft-voting ensemble of `models/random_forest.joblib` and `models/fine_tuned_nn.keras`.
+- **Neural-network preprocessing:** `models/scaler.joblib` is applied only to the neural-network inputs. `models/label_encoder.joblib` maps its output indices to class labels.
+- **Model metadata:** `models/metadata.json` provides dataset counts, feature/class order, ensemble weights, evaluation metrics, and confusion matrix. `models/model_comparison.csv` provides the exported model comparison.
 - **Target:** `Oxygen_Quality_Class`.
 - **User inputs (in order):** `pH`, `Temperature_C`, `DO_mg_L`, `EC_uS_cm`, `Nitrate_as_N_mg_L`, `Turbidity`, `BOD_mg_L`.
-- **Training features (in order):** those seven inputs followed by `Estimated_DO_Solubility` and `Estimated_DO_Saturation`.
+- **Model features (in order):** those seven inputs followed by `Estimated_DO_Solubility` and `Estimated_DO_Saturation`.
 - **Feature formulas:**
 
   ```text
@@ -49,64 +61,77 @@ The saved artifact records that the oxygen-quality labels adapt CONAGUA dissolve
 
   `temp` is `Temperature_C`; both features are calculated in the Python backend. The saved model metadata specifies the feature names and order. It was serialized with scikit-learn 1.6.1.
 
-The final dataset contains 10,243 original observations: 8,184 training records and 2,059 testing records. The test set was repeatedly evaluated during model experimentation, so these results may be optimistic. Fresh, independent validation is necessary. No claim of independent or Philippine-specific validation is made.
+Metadata reports 354 international pretraining records from India and Montenegro combined, without country-level counts. The actual Mexico split is 8,184 training and 2,059 testing records out of 10,243 observations. The dashboard's **Proposed Dataset Split** shows a possible future allocation of 7,170 training, 1,536 validation, and 1,537 testing records. The exported model and evaluation use the actual split above. Fresh evaluation on held-out stations and regions is still pending.
 
-## Final Random Forest evaluation
+## Exported model evaluation
 
-The following verified results are reported for the 2,059-record test set. Weighted averages account for each class's support; macro averages give each class equal weight.
+The exported hybrid metrics come from `models/metadata.json` and its comparison CSV. Values are for the existing 2,059-record Mexico test split and are reported as supplied; the split has been used during model development.
 
-| Overall measure | Result |
+| Measure | Hybrid ensemble |
 | --- | ---: |
-| Accuracy | 91.79% |
-| Correct predictions | 1,890 |
-| Incorrect predictions | 169 |
+| Accuracy | 91.65% |
+| Macro precision | 87.14% |
+| Macro recall | 88.51% |
+| Macro F1-score | 87.79% |
+| Poor recall | 88.85% |
+| Poor predicted as Good | 6 |
+| Average prediction confidence | 90.68% |
+| Log loss | 0.2192 |
 
-| Average | Precision | Recall | F1-score |
-| --- | ---: | ---: | ---: |
-| Weighted average | 91.77% | 91.79% | 91.77% |
-| Macro average | 88.40% | 87.11% | 87.73% |
+The exported comparison reports Poor-to-Good errors falling from 10 for the original Random Forest to 6 for the hybrid. The hybrid confusion matrix (actual rows, predicted columns in Good, Moderate, Poor order) is:
 
-| Class | Precision | Recall | F1-score | Support |
-| --- | ---: | ---: | ---: | ---: |
-| Good | 95.35% | 96.53% | 95.94% | 1,382 |
-| Moderate | 78.30% | 78.51% | 78.40% | 363 |
-| Poor | 91.55% | 86.31% | 88.85% | 314 |
+```text
+[[1311, 65, 6],
+ [  36, 297, 30],
+ [   6, 29, 279]]
+```
 
-Moderate performance remains an area for improvement. A model probability, where shown, is not a guaranteed prediction accuracy for an individual river sample.
+The matrix contains 1,887 correct predictions out of 2,059. Ensemble probabilities are aligned to metadata class order, averaged at 50/50, checked, and normalized. Per-sample confidence is the probability assigned to the selected class and does not guarantee correctness.
 
 ## System features
 
-- Responsive Flask dashboard with Mexico dataset totals, summaries, trends, class counts, and searchable historical observations.
-- Water Quality Prediction form with seven validated measurement inputs and actual inference from the final saved model.
+- Responsive Flask dashboard with Mexico dataset totals, summaries, trends, verified parameter counts, hybrid confusion matrix, and searchable historical observations.
+- Water Quality Prediction form with seven validated measurement inputs and 50/50 soft-voting inference.
 - Scenario Lab for comparing original and hypothetical measurements using the same model; scenarios are not added to prediction history.
 - Prediction results and browser-local prediction history (`localStorage`). History is stored in the user's browser, not in the packaged research CSV.
 - About and methodology information, including model limitations and derived features.
 
 ## Project files for a runnable submission
 
-Submit the application source and the final artifacts it loads:
+The repository includes the application, six active hybrid files, and the integration tests:
 
 ```text
 app.py
+README.md
+.gitignore
 requirements.txt
 templates/index.html
 static/script.js
 static/style.css
-models_mexico/aquacheck_mexico_FINAL_model.joblib
-models_mexico/aquacheck_mexico_FINAL_dataset.csv
+static/welcome-river.jpg
+models/random_forest.joblib
+models/fine_tuned_nn.keras
+models/scaler.joblib
+models/label_encoder.joblib
+models/metadata.json
+models/model_comparison.csv
+tests/test_hybrid_integration.py
 ```
 
-`models_mexico/RF_tuning_comparison.csv` is a small supporting experiment file and may be included if it is part of the team's research record. The repository currently does **not** contain `FINAL_model_comparison.csv`, `FINAL_evaluation.csv`, or `FINAL_classification_report.csv`. Older Mexico models/data and the earlier Class C models/data are not needed to run the current app; `.gitignore` excludes those backups from a new Git submission without deleting them locally.
+The dataset is supplied separately using the instructions above. Duplicate artifacts, prior training experiments, virtual environments, and local backups are excluded from the submission. The active comparison CSV in `models/` is part of the current evaluation display.
+
+The local Home background, `static/welcome-river.jpg`, was generated for AquaCheck with OpenAI ImageGen from a text prompt. It is a generated scene, not a photograph of a monitoring site. OpenAI's terms assign its rights, if any, in generated output to the user to the extent permitted by law. See the [OpenAI Terms of Use](https://openai.com/policies/terms-of-use/#content).
 
 ## Installation and usage
 
-Python 3.11.9 is the environment used to verify the final model. In a terminal at the project root:
+Use 64-bit Python 3.11 on Windows. The app checks for Keras 3.13.2 and scikit-learn 1.6.1, as pinned in `requirements.txt`. Place the prepared dataset before running the integration tests. From the project root:
 
 ```powershell
 py -3.11 -m venv .venv
 .\.venv\Scripts\Activate.ps1
 python -m pip install --upgrade pip
 pip install -r requirements.txt
+python -m unittest discover -s tests -v
 python app.py
 ```
 
@@ -117,20 +142,20 @@ Main routes:
 | Route | Use |
 | --- | --- |
 | `GET /` | Website |
-| `GET /api/dashboard` | Dataset summary statistics |
+| `GET /api/dashboard` | Dataset statistics, metadata metrics, comparison, and hybrid confusion matrix |
 | `GET /api/chart-data?measurement=pH` | Yearly averages for a selected input |
 | `GET /api/history` | Paginated research observations from the CSV |
-| `POST /predict` | Validated model prediction from seven JSON measurements |
+| `POST /predict` | Predicted category and selected-class confidence from seven JSON measurements |
 
 ## Limitations
 
 - This is an experimental preliminary river oxygen-quality classifier, not a drinking-water safety tool or official compliance assessment.
-- The source observations are from Mexico. Philippine-specific accuracy has not been established; use outside the training context needs independent local validation.
+- Mexico is the target fine-tuning/testing domain. The international pretraining records come from India and Montenegro; performance outside the reported evaluation remains unverified.
 - The test set was repeatedly evaluated during model experimentation, and fresh independent validation remains necessary.
 - Moderate-class performance is weaker than Good-class performance and needs improvement.
 - Labels are research-defined adaptations of reference criteria, not official CONAGUA classifications.
 - The dataset is historical, not a live sensor feed; output depends on user-provided measurements and can be affected by data quality and model limitations.
-- The training notebook, complete training/cleaning log, and three named final evaluation CSVs are absent from this project snapshot.
+- The original training notebook and complete data-preparation log are unavailable in this snapshot.
 - Model output probabilities are not guarantees of accuracy or safety.
 
 ## Group members
@@ -146,4 +171,4 @@ No group roster was present in the inspected project files. Add the verified mem
 
 ## AI usage disclosure
 
-Generative AI assistance was used to help inspect the project and draft/review this README and `.gitignore`. It did not create or modify the dataset, retrain or replace the model, or verify independent field performance. The project team should review the documentation and follow its school's AI disclosure rules.
+Generative AI assistance was used for frontend development, the Home background, documentation, and verification. The dataset and saved model artifacts were not created, retrained, or modified during submission preparation. Independent field performance remains unverified.
