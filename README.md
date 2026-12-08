@@ -170,5 +170,4 @@ Gymar L. Acilo
 4. Creative Commons. *Attribution 4.0 International (CC BY 4.0).* <https://creativecommons.org/licenses/by/4.0/>.
 
 ## AI usage disclosure
-
-Generative AI assistance was used for frontend development, the Home background, documentation, and verification. The dataset and saved model artifacts were not created, retrained, or modified during submission preparation. Independent field performance remains unverified.
+Generative AI tools were used to assist in project development, debugging, and documentation.
